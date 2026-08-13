@@ -10,7 +10,6 @@ import net.modificationstation.stationapi.impl.resource.ResourcePackManager;
 import net.modificationstation.stationapi.impl.resource.ResourcePackProfile;
 import net.modificationstation.stationapi.impl.resource.ResourcePackSource;
 
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;

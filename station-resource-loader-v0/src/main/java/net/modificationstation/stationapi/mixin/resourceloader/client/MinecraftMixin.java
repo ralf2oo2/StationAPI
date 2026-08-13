@@ -4,6 +4,9 @@ import lombok.val;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.pack.PackScreen;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.StationAPI;
 import net.modificationstation.stationapi.api.client.event.resource.AssetsReloadEvent;
@@ -13,6 +16,8 @@ import net.modificationstation.stationapi.api.client.resource.ReloadableAssetsMa
 import net.modificationstation.stationapi.api.event.resource.DataReloadEvent;
 import net.modificationstation.stationapi.api.event.resource.DataResourceReloaderRegisterEvent;
 import net.modificationstation.stationapi.api.resource.DataManager;
+import net.modificationstation.stationapi.impl.client.gui.screen.ResourcePackScreen;
+import net.modificationstation.stationapi.impl.client.resource.AssetsReloaderImpl;
 import net.modificationstation.stationapi.impl.client.resource.ReloadScreenApplicationExecutor;
 import net.modificationstation.stationapi.impl.client.resource.ReloadScreenManagerImpl;
 import org.lwjgl.LWJGLException;
@@ -22,13 +27,18 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.io.File;
 
 @Mixin(Minecraft.class)
 @Environment(EnvType.CLIENT)
 class MinecraftMixin {
     @Shadow public World world;
 
+    @Shadow
+    public Screen currentScreen;
     @Unique
     private static final String STATIONAPI$MINECRAFT_LOCATION_FORMAT = "Minecraft: %s";
 
@@ -122,5 +132,17 @@ class MinecraftMixin {
                 throw new RuntimeException(e);
             }
         });
+    }
+
+    @ModifyVariable(
+            method = "setScreen",
+            at = @At("HEAD"),
+            argsOnly = true
+    )
+    private Screen stationapi_replacePackScreen(Screen screen) {
+        if(screen instanceof PackScreen) {
+            return new ResourcePackScreen(currentScreen, AssetsReloaderImpl.RESOURCE_PACK_MANAGER, new File(Minecraft.getRunDirectory(), "texturepacks"), I18n.getTranslation("gui.stationapi.achievementPage.stationapi.resourcepacks"));
+        }
+        return screen;
     }
 }
